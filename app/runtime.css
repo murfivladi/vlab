@@ -1,0 +1,15 @@
+.vl-lab{display:grid;grid-template-columns:1fr 320px;gap:0;height:100%;min-height:420px;background:#0b0f17;color:#dee2e6;font:14px system-ui,-apple-system,Segoe UI,sans-serif}
+.vl-stage{position:relative;overflow:hidden;min-height:300px}
+.vl-stage canvas,.vl-3d{position:absolute;inset:0;width:100%;height:100%}
+.vl-hud{position:absolute;left:12px;top:10px;font:12px ui-monospace,Consolas,monospace;color:#8ea0bd;pointer-events:none}
+.vl-side{background:#10141c;border-left:1px solid #1d2433;padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.vl-controls{display:flex;gap:8px}
+.vl-controls button{flex:1;padding:9px;border:0;border-radius:8px;background:#1f6feb;color:#fff;font-weight:600;cursor:pointer;transition:transform .1s,filter .2s}
+.vl-controls button:hover{filter:brightness(1.15)}.vl-controls button:active{transform:scale(.97)}
+.vl-reset{background:#2b3445!important}
+.vl-param{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#adb5bd}
+.vl-param b{color:#fff}
+.vl-param input{width:100%;accent-color:#4dabf7}
+.vl-graph{width:100%;border-radius:8px;border:1px solid #1d2433}
+.vl-readout{font:12px ui-monospace,Consolas,monospace;display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:760px){.vl-lab{grid-template-columns:1fr;grid-template-rows:60vh auto}.vl-side{border-left:0;border-top:1px solid #1d2433}}

@@ -1,0 +1,83 @@
+name: Build & Release
+
+on:
+  push:
+    tags: ['v*']          # git tag v0.2.0 && git push --tags  → новый релиз
+    branches: [main]      # обычный push → сборка-проверка (артефакт без релиза)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - uses: dtolnay/rust-toolchain@stable
+        with: { targets: wasm32-unknown-unknown }
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            engine
+            src-tauri
+            installer/src-tauri
+
+      - name: Set version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: node scripts/set-version.mjs ${{ github.ref_name }}
+
+      - run: npm install
+
+      - name: Build WASM engine
+        run: npm run engine
+
+      - name: Generate icons
+        shell: pwsh
+        run: |
+          pip install pillow
+          python scripts/make-icon.py
+          npx tauri icon assets/icon.png -o src-tauri/icons
+          New-Item -ItemType Directory installer/src-tauri/icons -Force | Out-Null
+          Copy-Item src-tauri/icons/* installer/src-tauri/icons/ -Recurse
+
+      - name: Test engine
+        run: cargo test --release --manifest-path engine/Cargo.toml
+
+      - name: Build VLab app (vlab.exe)
+        env:
+          VLAB_REPO: ${{ github.repository }}
+        run: npx tauri build
+
+      - name: Build custom installer (VLab-Setup.exe)
+        working-directory: installer
+        env:
+          VLAB_PAYLOAD: ${{ github.workspace }}\src-tauri\target\release\vlab.exe
+        run: npx tauri build
+
+      - name: Collect artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist -Force | Out-Null
+          Copy-Item installer/src-tauri/target/release/vlab-setup.exe dist/VLab-Setup.exe
+          Copy-Item src-tauri/target/release/vlab.exe dist/VLab-portable.exe
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VLab-${{ github.sha }}
+          path: dist/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/VLab-Setup.exe
+            dist/VLab-portable.exe
+          generate_release_notes: true

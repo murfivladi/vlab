@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLab — конструктор виртуальных лабораторий</title>
+<link rel="stylesheet" href="runtime.css">
+<link rel="stylesheet" href="editor.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo"><span class="dot"></span>VLab</div>
+  <select id="tpl"><option value="">Шаблоны…</option></select>
+  <button id="new">Новый</button>
+  <button id="open">Открыть</button>
+  <button id="save">Сохранить</button>
+  <div class="seg" id="mode"><button data-m="2d">2D</button><button data-m="3d">3D</button></div>
+  <div class="spacer"></div>
+  <button id="update" class="update hidden"></button>
+  <button id="export" class="primary">⬇ Экспорт в HTML</button>
+</header>
+<main class="layout">
+  <aside class="palette">
+    <h4>Объекты</h4>
+    <button data-add="ball">● Шар</button>
+    <button data-add="anchor">■ Опора</button>
+    <button data-add="spring">〰 Пружина</button>
+    <button data-add="rod">— Стержень</button>
+    <p class="hint" id="hint">Выберите объект, чтобы добавить. Пружину и стержень соединяют два тела — кликните по ним по очереди.</p>
+    <h4>Сцена</h4>
+    <label>Название<input id="title"></label>
+    <label>Описание<textarea id="desc" rows="3"></textarea></label>
+    <div id="settings"></div>
+  </aside>
+  <section class="vl-lab" id="lab"></section>
+  <aside class="props">
+    <h4>Свойства</h4>
+    <div id="props"><p class="hint">Ничего не выбрано</p></div>
+    <h4>Ползунки для учеников</h4>
+    <div id="params"></div>
+    <button id="addParam">+ Ползунок</button>
+    <h4>График</h4>
+    <div id="graphcfg"></div>
+  </aside>
+</main>
+<div id="toast"></div>
+<script type="module" src="editor.js"></script>
+</body>
+</html>

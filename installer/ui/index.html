@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Установка VLab</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:transparent;font:14px "Segoe UI Variable","Segoe UI",system-ui,sans-serif;color:#e9ecf5;user-select:none;overflow:hidden}
+.win{position:absolute;inset:0;border-radius:14px;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#1b2550 0%,#0b0f1d 55%,#07090f 100%);border:1px solid #ffffff14}
+canvas#fx{position:absolute;inset:0;width:100%;height:100%}
+.bar{position:absolute;top:0;left:0;right:0;height:40px;display:flex;align-items:center;justify-content:flex-end;padding:0 8px;z-index:5}
+.bar button{width:34px;height:28px;border:0;background:transparent;color:#aab3cc;border-radius:6px;font-size:14px;cursor:pointer}
+.bar button:hover{background:#ffffff14}.bar .x:hover{background:#e03131;color:#fff}
+.left{position:absolute;left:0;top:0;bottom:0;width:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+.atom{width:170px;height:170px;filter:drop-shadow(0 0 24px #4dabf788)}
+.atom .o{transform-origin:85px 85px}
+.atom .o1{animation:spin 6s linear infinite}.atom .o2{animation:spin 9s linear infinite reverse}.atom .o3{animation:spin 12s linear infinite}
+.atom .core{animation:pulse 2.4s ease-in-out infinite;transform-origin:85px 85px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.brand{font-size:34px;font-weight:800;letter-spacing:1px;background:linear-gradient(90deg,#74c0fc,#b197fc,#63e6be,#74c0fc);background-size:300%;-webkit-background-clip:text;color:transparent;animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+.ver{color:#7b86a6;font-size:12px}
+.pages{position:absolute;left:300px;right:0;top:0;bottom:0}
+.page{position:absolute;inset:56px 40px 30px 10px;display:flex;flex-direction:column;gap:14px;opacity:0;transform:translateX(40px);pointer-events:none;transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.page.on{opacity:1;transform:none;pointer-events:auto}
+.page.out{opacity:0;transform:translateX(-40px)}
+h1{font-size:26px;font-weight:700}
+p{color:#aab3cc;line-height:1.55}
+.feat{display:grid;gap:8px;margin-top:4px}
+.feat div{display:flex;gap:10px;align-items:center;color:#cfd6ea;opacity:0;animation:rise .5s forwards}
+.feat div:nth-child(2){animation-delay:.12s}.feat div:nth-child(3){animation-delay:.24s}.feat div:nth-child(4){animation-delay:.36s}
+.feat i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-style:normal;background:#ffffff10}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.grow{flex:1}
+.row{display:flex;gap:10px;align-items:center}
+.btn{border:0;border-radius:10px;padding:11px 22px;font:inherit;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(135deg,#1f6feb,#7048e8);box-shadow:0 6px 20px #4c6ef555;transition:transform .15s,box-shadow .2s,filter .2s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px #4c6ef577;filter:brightness(1.1)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:#ffffff10;box-shadow:none}
+.btn.red{background:linear-gradient(135deg,#e03131,#c2255c);box-shadow:0 6px 20px #e0313155}
+.path{display:flex;gap:8px}
+.path input{flex:1;background:#0b1020;border:1px solid #2b3557;border-radius:10px;padding:10px 12px;color:#e9ecf5;font:inherit}
+label.chk{display:flex;gap:10px;align-items:center;cursor:pointer;color:#cfd6ea}
+label.chk input{display:none}
+label.chk span{width:42px;height:24px;border-radius:12px;background:#2b3557;position:relative;transition:background .25s}
+label.chk span::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+label.chk input:checked+span{background:#4c6ef5}
+label.chk input:checked+span::after{transform:translateX(18px)}
+.prog{height:12px;border-radius:6px;background:#141b33;overflow:hidden;position:relative}
+.prog b{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;background:linear-gradient(90deg,#4dabf7,#9775fa,#63e6be);transition:width .25s}
+.prog b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,#ffffff66,transparent);animation:shine 1.2s linear infinite}
+@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.pct{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums}
+.msg{color:#aab3cc;min-height:20px}
+.check{width:84px;height:84px}
+.check circle{stroke-dasharray:240;stroke-dashoffset:240;animation:draw .7s .1s forwards}
+.check path{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .4s .7s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.err{color:#ff8787}
+</style>
+</head>
+<body>
+<div class="win">
+  <canvas id="fx"></canvas>
+  <div class="bar" data-tauri-drag-region><button id="min">—</button><button id="close" class="x">✕</button></div>
+  <div class="left" data-tauri-drag-region>
+    <svg class="atom" viewBox="0 0 170 170">
+      <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#74c0fc"/><stop offset="1" stop-color="#b197fc"/></linearGradient></defs>
+      <g class="o o1"><ellipse cx="85" cy="85" rx="74" ry="26" fill="none" stroke="url(#g)" stroke-width="5"/><circle cx="159" cy="85" r="7" fill="#63e6be"/></g>
+      <g class="o o2"><ellipse cx="85" cy="85" rx="74" ry="26" fill="none" stroke="url(#g)" stroke-width="5" transform="rotate(60 85 85)"/><circle cx="48" cy="21" r="7" fill="#ffd43b"/></g>
+      <g class="o o3"><ellipse cx="85" cy="85" rx="74" ry="26" fill="none" stroke="url(#g)" stroke-width="5" transform="rotate(120 85 85)"/><circle cx="48" cy="149" r="7" fill="#ff8787"/></g>
+      <circle class="core" cx="85" cy="85" r="15" fill="#ffd43b"/>
+    </svg>
+    <div class="brand">VLab</div>
+    <div class="ver" id="ver"></div>
+  </div>
+  <div class="pages">
+    <section class="page" id="p-welcome">
+      <h1>Добро пожаловать!</h1>
+      <p>VLab — конструктор виртуальных физических лабораторий. Собирайте опыты в 2D и 3D и делитесь ими одной HTML-страницей.</p>
+      <div class="feat">
+        <div><i>⚛</i>Физический движок на WebAssembly</div>
+        <div><i>🧊</i>2D и 3D сцены с живым превью</div>
+        <div><i>🎚</i>Ползунки и графики для учеников</div>
+        <div><i>⬇</i>Экспорт в один HTML-файл</div>
+      </div>
+      <div class="grow"></div>
+      <div class="row"><div class="grow"></div><button class="btn" id="toOpts">Далее →</button></div>
+    </section>
+    <section class="page" id="p-opts">
+      <h1>Куда установить?</h1>
+      <p>Права администратора не нужны. Размер: <span id="size"></span> МБ.</p>
+      <div class="path"><input id="dir"><button class="btn ghost" id="browse">Обзор…</button></div>
+      <label class="chk"><input type="checkbox" id="desk" checked><span></span>Ярлык на рабочем столе</label>
+      <label class="chk"><input type="checkbox" id="run" checked><span></span>Запустить после установки</label>
+      <div class="grow"></div>
+      <div class="row"><button class="btn ghost" id="back">← Назад</button><div class="grow"></div><button class="btn" id="go">Установить</button></div>
+    </section>
+    <section class="page" id="p-progress">
+      <h1 id="ptitle">Устанавливаем…</h1>
+      <div class="grow"></div>
+      <div class="pct" id="pct">0%</div>
+      <div class="prog"><b id="bar"></b></div>
+      <div class="msg" id="msg">Подготовка…</div>
+      <div class="grow"></div>
+    </section>
+    <section class="page" id="p-done">
+      <svg class="check" viewBox="0 0 84 84"><circle cx="42" cy="42" r="38" fill="none" stroke="#63e6be" stroke-width="5"/><path d="M25 43l12 12 23-25" fill="none" stroke="#63e6be" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <h1 id="dtitle">VLab установлена!</h1>
+      <p id="dtext">Всё готово. Создавайте свою первую лабораторию.</p>
+      <div class="grow"></div>
+      <div class="row"><div class="grow"></div><button class="btn" id="finish">Запустить VLab</button></div>
+    </section>
+    <section class="page" id="p-uninstall">
+      <h1>Удалить VLab?</h1>
+      <p>Программа и ярлыки будут удалены. Ваши файлы лабораторий (.vlab) и экспортированные HTML останутся на месте.</p>
+      <div class="grow"></div>
+      <div class="row"><button class="btn ghost" id="cancel">Отмена</button><div class="grow"></div><button class="btn red" id="un">Удалить</button></div>
+    </section>
+  </div>
+</div>
+<script type="module">
+const T = window.__TAURI__;
+const invoke = (c, a) => T ? T.core.invoke(c, a) : mock(c, a);
+const $ = s => document.querySelector(s);
+
+// ----- browser preview mock (no Tauri) -----
+async function mock(c) {
+  if (c === 'info') return { mode: new URLSearchParams(location.search).get('mode') || 'install', dir: 'C:\\Users\\you\\AppData\\Local\\Programs\\VLab', version: '0.1.0', size_mb: 9.4 };
+  if (c === 'install' || c === 'uninstall') { for (let i = 0; i <= 100; i += 2) { await new Promise(r => setTimeout(r, 40)); onProgress({ pct: i, msg: i < 80 ? 'Распаковка файлов…' : 'Создаём ярлыки…' }); } }
+}
+
+// ----- particle field + confetti -----
+const cv = $('#fx'), cx = cv.getContext('2d');
+let W, H, parts = [], confetti = [];
+function resize() { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; }
+resize(); addEventListener('resize', resize);
+for (let i = 0; i < 70; i++) parts.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: Math.random() * 1.8 + .4 });
+let boost = 1;
+function tick() {
+  cx.clearRect(0, 0, W, H);
+  for (const p of parts) {
+    p.x = (p.x + p.vx * boost + W) % W; p.y = (p.y + p.vy * boost + H) % H;
+    cx.fillStyle = '#9fb4ff55'; cx.beginPath(); cx.arc(p.x, p.y, p.r * devicePixelRatio, 0, 7); cx.fill();
+  }
+  cx.lineWidth = devicePixelRatio * .6;
+  for (let i = 0; i < parts.length; i++) for (let j = i + 1; j < parts.length; j++) {
+    const a = parts[i], b = parts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (d < 110 * devicePixelRatio) { cx.strokeStyle = `rgba(140,160,255,${.18 * (1 - d / (110 * devicePixelRatio))})`; cx.beginPath(); cx.moveTo(a.x, a.y); cx.lineTo(b.x, b.y); cx.stroke(); }
+  }
+  confetti = confetti.filter(c => c.y < H + 20);
+  for (const c of confetti) { c.vy += .15; c.x += c.vx; c.y += c.vy; c.a += c.va; cx.save(); cx.translate(c.x, c.y); cx.rotate(c.a); cx.fillStyle = c.col; cx.fillRect(-5, -3, 10, 6); cx.restore(); }
+  requestAnimationFrame(tick);
+}
+tick();
+function burst() {
+  const cols = ['#74c0fc', '#b197fc', '#63e6be', '#ffd43b', '#ff8787'];
+  for (let i = 0; i < 160; i++) confetti.push({ x: W * .62, y: H * .35, vx: (Math.random() - .5) * 16, vy: -Math.random() * 12 - 2, a: Math.random() * 6, va: (Math.random() - .5) * .3, col: cols[i % 5] });
+}
+
+// ----- pages -----
+let cur = null;
+function show(id) {
+  if (cur) { const o = cur; o.classList.remove('on'); o.classList.add('out'); setTimeout(() => o.classList.remove('out'), 450); }
+  cur = $('#p-' + id); cur.classList.add('on');
+}
+
+let shown = 0, target = 0;
+function onProgress(p) {
+  target = p.pct; $('#msg').textContent = p.msg;
+}
+(function anim() { shown += (target - shown) * .15; $('#bar').style.width = shown + '%'; $('#pct').textContent = Math.round(shown) + '%'; requestAnimationFrame(anim); })();
+if (T) T.event.listen('progress', e => onProgress(e.payload));
+
+const info = await invoke('info');
+$('#ver').textContent = 'версия ' + info.version;
+$('#size').textContent = info.size_mb.toFixed(1);
+$('#dir').value = info.dir;
+
+$('#min').onclick = () => T?.window.getCurrentWindow().minimize();
+$('#close').onclick = () => T ? T.window.getCurrentWindow().close() : null;
+$('#toOpts').onclick = () => show('opts');
+$('#back').onclick = () => show('welcome');
+$('#cancel').onclick = $('#close').onclick;
+$('#browse').onclick = async () => {
+  if (!T) return;
+  const d = await T.dialog.open({ directory: true, defaultPath: $('#dir').value });
+  if (d) $('#dir').value = d.endsWith('VLab') ? d : d.replace(/[\\/]$/, '') + '\\VLab';
+};
+
+async function doInstall(auto) {
+  show('progress'); boost = 6;
+  try {
+    await invoke('install', { dir: $('#dir').value, desktop: $('#desk').checked });
+    boost = 1;
+    await new Promise(r => setTimeout(r, 500));
+    if (auto) { $('#dtitle').textContent = 'VLab обновлена до ' + info.version; $('#dtext').textContent = 'Перезапускаем…'; }
+    show('done'); burst();
+    if (auto) setTimeout(() => invoke('launch', { dir: $('#dir').value }), 1400);
+  } catch (e) {
+    boost = 1; $('#ptitle').textContent = 'Ошибка установки'; $('#msg').innerHTML = `<span class="err">${e}</span>`;
+  }
+}
+$('#go').onclick = () => doInstall(false);
+$('#finish').onclick = () => {
+  if (info.mode === 'uninstall') return invoke('finish_uninstall');
+  if ($('#run').checked) invoke('launch', { dir: $('#dir').value }); else $('#close').onclick();
+};
+$('#un').onclick = async () => {
+  $('#ptitle').textContent = 'Удаляем…'; show('progress');
+  await invoke('uninstall');
+  $('#dtitle').textContent = 'VLab удалена'; $('#dtext').textContent = 'Спасибо, что пользовались!'; $('#finish').textContent = 'Закрыть';
+  show('done');
+};
+
+if (info.mode === 'uninstall') show('uninstall');
+else if (info.mode === 'update') { $('#ptitle').textContent = 'Обновляем VLab…'; doInstall(true); }
+else show('welcome');
+</script>
+</body>
+</html>
