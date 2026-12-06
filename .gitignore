@@ -1,0 +1,12 @@
+node_modules/
+target/
+src-tauri/gen/
+installer/src-tauri/gen/
+dist/
+app/engine.wasm
+app/vendor/
+src-tauri/icons/
+installer/src-tauri/icons/
+assets/icon.png
+Cargo.lock
+package-lock.json

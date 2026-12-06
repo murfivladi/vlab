@@ -1,0 +1,19 @@
+{
+  "name": "vlab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VLab — конструктор виртуальных физических лабораторий с экспортом в HTML/CSS/JS + WASM",
+  "scripts": {
+    "engine": "cargo build --release --manifest-path engine/Cargo.toml --target wasm32-unknown-unknown && node scripts/copy-wasm.mjs",
+    "dev": "npm run engine && tauri dev",
+    "build": "npm run engine && tauri build",
+    "preview": "npm run engine && npx serve app",
+    "release": "node scripts/set-version.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}
